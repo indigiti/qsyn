@@ -130,4 +130,11 @@ putenv('QSYN_CONTROL_ENABLED');
 putenv('QSYN_ADMIN_PASSWORD_HASH');
 unset($_COOKIE['QSYN_OWNER_INDEX']);
 
+foreach (['2026-12-06T08:00:00+05:30'=>'2026-12-04',
+    '2026-12-05T08:00:00+05:30'=>'2026-12-04',
+    '2026-12-07T08:00:00+05:30'=>'2026-12-04',
+    '2026-12-08T08:00:00+05:30'=>'2026-12-07',
+    '2026-12-06T20:00:00+00:00'=>'2026-12-04'] as $now=>$expected)
+    checkOwner(PersonalIndexViewer::suggestedHistoryDay(new DateTimeImmutable($now))===$expected,'prior_weekday_'.$now);
+
 echo "PASS owner-only index viewer, all 7 symbols, denied by default, no trading\n";

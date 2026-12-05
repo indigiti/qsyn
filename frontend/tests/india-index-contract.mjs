@@ -44,8 +44,13 @@ assert.equal(saveIndexIntent({exchange:'NSE_INDEX',symbol:'../../foreign'},stora
 assert.equal(privateIndexTarget({exchange:'BSE_INDEX',symbol:'NIFTY'}),null);
 assert(saveIndexIntent(indexIntentFor('BSE_INDEX','SENSEX'),storage));
 assert.equal(consumeIndexIntent(storage).symbol,'SENSEX');
-const originalFetch=globalThis.fetch;
+const originalFetch=globalThis.fetch, OriginalDate=globalThis.Date;
+const fixedNow=OriginalDate.parse('2026-12-06T08:00:00+05:30');
 try {
+  globalThis.Date=class extends OriginalDate {
+    constructor(...args){super(...(args.length?args:[fixedNow]));}
+    static now(){return fixedNow;}
+  };
   const blockedEvents=[];
   const blockedFeed=new QsynMarketsFeed(()=>{},{
     onBlockedIndex:item=>blockedEvents.push(item),
@@ -242,25 +247,9 @@ try {
   // depending on the wall clock date at which CI is executed.
   const continuity=new QsynMarketsFeed(()=>{}, {initialPriorSession:true});
   continuity._proof=async()=>({csrf:'a'.repeat(64),suggested_day_ist:'2026-10-09'});
-  const dayParts=new Intl.DateTimeFormat('en-GB',{
-    timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'
-  }).formatToParts(new Date());
-  const datePart=k=>dayParts.find(item=>item.type===k)?.value;
-  const dayToday=datePart('year')+'-'+datePart('month')+'-'+datePart('day');
-  const weekday=new Date(dayToday+'T12:00:00+05:30').getUTCDay();
-  const hhmm=Number(new Intl.DateTimeFormat('en-GB',{
-    timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
-  }).format(new Date()).replace(':',''));
-  const currentDay=weekday>=1&&weekday<=5&&hhmm>=915
-    ?dayToday:'2026-10-09';
-  const anchor=epoch(currentDay+'T00:00:00+05:30');
-  let previousDay='';
-  for(let offset=1;offset<=4;offset++){
-    const date=new Date((anchor-offset*86400+19800)*1000);
-    if([0,6].includes(date.getUTCDay()))continue;
-    previousDay=date.toISOString().slice(0,10);
-    break;
-  }
+  // The owner proof is deliberately stale. Freeze a Sunday and assert the
+  // actual requested date independently of the production date selector.
+  const currentDay='2026-12-04', previousDay='2026-12-03';
   const requestedDays=[];
   const buildDay=day=>{
     const first=epoch(day+'T09:15:00+05:30');
@@ -268,7 +257,10 @@ try {
       time:first+n*60,open:25100,high:25102,low:25099,close:25101,volume:0
     }));
   };
-  continuity._session=()=>({getBars:async()=>buildDay(currentDay)});
+  continuity._session=(_instrument,day)=>{
+    assert.equal(day,currentDay,'Sunday must request Friday despite stale proof');
+    return {getBars:async()=>buildDay(day)};
+  };
   continuity._historicalDay=async(_instrument,day)=>{
     requestedDays.push(day);
     return buildDay(day);
@@ -345,6 +337,7 @@ try {
   failedFeed.destroy();
 } finally {
   globalThis.fetch=originalFetch;
+  globalThis.Date=OriginalDate;
   feed.destroy();
 }
 console.log('PASS: private Rust 375-bar indices render on homepage only with QSYN administrator access');
