@@ -1,5 +1,7 @@
 import { createWidget } from 'openalgo-charts/widget';
 import 'openalgo-charts/indicators';
+import {registerSMC} from './smc-indicator.js';
+registerSMC();
 
 // Browser never chooses an authorization context: /accounts/bars reads the
 // currently selected, session-owned mock account on the PHP server.

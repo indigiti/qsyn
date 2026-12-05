@@ -32,6 +32,8 @@ import { nativeCryptoWatchlists, noSyntheticQuotes } from './native-crypto-watch
 import 'openalgo-charts/indicators';
 import {registerWickScience} from './wick-science-indicator.js';
 registerWickScience();
+import {registerSMC} from './smc-indicator.js';
+registerSMC();
 import { QsynWorkspaceFeed } from './terminal-feed.js';
 import { publicNativeWorkspaceStore, cryptoNativeWorkspaceStore } from './native-workspaces.js';
 import { PrivateAuthorizedChartFeed, validatePrivateChartScope, isIndexInstrumentKey } from './private-live-chart.js';

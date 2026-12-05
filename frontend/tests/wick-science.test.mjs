@@ -89,3 +89,6 @@ assert.equal(l.longTP[62],1);
 assert.equal(l.longSL[62],null);
 assert.equal(l.shortEntry[61],null);
 console.log('Wick Science MFE state machine: PASS');
+
+// Causal SMC regression, run by the existing custom-indicator CI step.
+await import('./smc.test.mjs');
