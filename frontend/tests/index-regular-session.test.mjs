@@ -22,3 +22,9 @@ test('session hours remain IST regardless of host timezone and UTC day',()=>{
   assert.equal(inRegularIndexSession(new Date('2026-10-12T03:45:00Z')),true);
   assert.equal(inRegularIndexSession(new Date('2026-10-12T10:00:00Z')),false);
 });
+
+import {indexHistoryDay} from '../src/index-regular-session.js';
+
+test('history chooses Friday on weekends and Monday pre-open, current weekday from open',()=>{
+  for(const [when,expected] of Object.entries({'2026-12-05T10:00:00+05:30':'2026-12-04','2026-12-06T10:00:00+05:30':'2026-12-04','2026-12-07T09:14:59+05:30':'2026-12-04','2026-12-07T09:15:00+05:30':'2026-12-07','2026-12-08T00:05:00+05:30':'2026-12-07'})) assert.equal(indexHistoryDay(new Date(when)),expected,when);
+});

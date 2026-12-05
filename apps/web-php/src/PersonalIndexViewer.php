@@ -243,6 +243,15 @@ final class PersonalIndexViewer
         return self::accessReport($server)['access_allowed'];
     }
 
+    /** Previous weekday, not an assertion of exchange holiday coverage. */
+    public static function suggestedHistoryDay(?\DateTimeImmutable $now=null):string
+    {
+        $tz=new \DateTimeZone('Asia/Kolkata');
+        $day=($now??new \DateTimeImmutable('now',$tz))->setTimezone($tz)->setTime(0,0)->modify('-1 day');
+        while ((int)$day->format('N')>5) $day=$day->modify('-1 day');
+        return $day->format('Y-m-d');
+    }
+
     public static function status(array $server):array
     {
         if (($server['REQUEST_METHOD']??'GET')!=='GET')return [405,['error'=>'method_not_allowed']];
@@ -250,7 +259,7 @@ final class PersonalIndexViewer
         return [200,[
             'schema'=>'QSYN-PERSONAL-INDEX-OWNER-VIEWER/1',
             'access'=>self::browserGrantMode()?'owner-browser-grant':'owner-ip-allowlist','symbols'=>['NIFTY','BANKNIFTY','FINNIFTY','MIDCPNIFTY','INDIAVIX','SENSEX','BANKEX'],
-            'suggested_day_ist'=>(new \DateTimeImmutable('yesterday',new \DateTimeZone('Asia/Kolkata')))->format('Y-m-d'),
+            'suggested_day_ist'=>self::suggestedHistoryDay(),
             'trading_enabled'=>false,'public_redistribution_allowed'=>false,
         ]];
     }

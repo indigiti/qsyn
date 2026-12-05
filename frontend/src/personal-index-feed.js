@@ -39,7 +39,11 @@ export class PrivateIndexHistoryFeed {
       if(response.status===401||response.status===403)
         throw Error('PRIVATE_INDEX_ACCESS_DENIED');
       const json=await response.json();
-      if(!response.ok)throw Error(json.error||'PRIVATE_INDEX_HISTORY_UNAVAILABLE');
+      if(!response.ok){
+        if(response.status===409&&json.error==='upstox_analytics_token_not_ready')
+          throw Error('UPSTOX_PERSONAL_TOKEN_UNAVAILABLE');
+        throw Error(json.error||'PRIVATE_INDEX_HISTORY_UNAVAILABLE');
+      }
       if(json.schema!=='QSYN-UPSTOX-RUST-INDEX-HISTORY/1'||
         json.source!=='upstox_v3_rust_history'||
         json.volume_available===true||

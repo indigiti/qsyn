@@ -1,4 +1,5 @@
 import {QsynCryptoFeed} from './crypto-feed.js';
+import {indexHistoryDay} from './index-regular-session.js';
 import {findIndiaIndex,searchIndiaIndexes} from './india-index-catalog.js';
 import {PrivateIndexHistoryFeed,todayIst} from './personal-index-feed.js';
 import {findProviderGaps,mergeProviderGapBars,shouldAttemptGap} from './market-gap-recovery.js';
@@ -228,14 +229,9 @@ export class QsynMarketsFeed extends QsynCryptoFeed {
         this.onState(instrument.name+' · live 1-second bars only; no historical 1s available');
         return [];
       }
-      const istNow=todayIst();
-      const dayOfWeek=new Date(istNow+'T12:00:00+05:30').getUTCDay();
-      const weekday=dayOfWeek>=1&&dayOfWeek<=5;
-      const minutes=Number(new Intl.DateTimeFormat('en-GB',{
-        timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
-      }).format(new Date()).replace(':',''));
-      const todayIsAvailable=weekday&&minutes>=915;
-      const requestedDay=todayIsAvailable?istNow:proof.suggested_day_ist;
+      // Proof is an authorization snapshot, not a live trading calendar.
+      // Recompute on each load so weekends and stale tabs cannot select Saturday.
+      const requestedDay=indexHistoryDay();
       // Live subscriptions remain scoped to the selected/current trading
       // day even when its Upstox intraday history is legitimately empty.
       // Previous-day history must never replace today's live WSS session.
