@@ -19,3 +19,5 @@ const large=Array.from({length:15016},(_,i)=>{const p=100+Math.sin(i*.4)*10;retu
 const result=calculateSMC(large,settings,ctx);
 assert.equal(result.confirmed.length,15016);assert(smcDrawings(large,result,settings).length<=300);
 console.log('SMC confirmed-prefix, zone lifecycle, gap and 15,016-bar regressions passed');
+
+await import('./smc-signals.test.mjs');

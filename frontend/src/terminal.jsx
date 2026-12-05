@@ -34,6 +34,8 @@ import {registerWickScience} from './wick-science-indicator.js';
 registerWickScience();
 import {registerSMC} from './smc-indicator.js';
 registerSMC();
+import {registerSMCSignals} from './smc-signals-indicator.js';
+registerSMCSignals();
 import { QsynWorkspaceFeed } from './terminal-feed.js';
 import { publicNativeWorkspaceStore, cryptoNativeWorkspaceStore } from './native-workspaces.js';
 import { PrivateAuthorizedChartFeed, validatePrivateChartScope, isIndexInstrumentKey } from './private-live-chart.js';
