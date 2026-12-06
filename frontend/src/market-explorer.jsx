@@ -81,8 +81,7 @@ export function MarketExplorer({theme,openView,CryptoChart,PrivateCharts}){
     <header className="terminal-title">
       <div><p className="terminal-eyebrow">MARKETS / DATA SOURCES</p>
         <h1>Market explorer</h1>
-        <p>Choose a market, exchange and provider. Market status reflects verified
-          source evidence, not a broker login or simulated chart.</p>
+        <p>Select a market and instrument. Charts use the selected source only.</p>
       </div>
 
     </header>
@@ -124,6 +123,44 @@ export function MarketExplorer({theme,openView,CryptoChart,PrivateCharts}){
           </button>
         </div>
       </div>
+    </section>
+    {(market==='crypto'||market==='indices')&&!liveFeedEnabled&&<div
+      className="qt-market-feed-paused" role="status">
+      <Radio size={15}/> Live updates paused in this browser; historical candles remain accessible.
+    </div>}
+    {market==='crypto'&&<>
+      {currentInstrument&&<CryptoChart key={currentInstrument.id} theme={theme}
+        embedded initialExchange={currentInstrument.exchange+':'+currentInstrument.market}
+        initialSymbol={currentInstrument.symbol} onPrivateIndexRequest={openPrivateIndex}/>}
+    </>}
+    {market==='indices'&&<>
+      <div className="qt-market-index-note"><LockKeyhole size={15}/><strong>Upstox personal index charts</strong><span>Index volume: N/A · Authorized data only</span></div>
+      {currentInstrument&&<PrivateIndexHistoryChart key={currentInstrument.id}
+        symbol={currentInstrument.symbol} theme={theme}/>}
+    </>}
+    {market!=='crypto'&&<UpstoxInstrumentSearch/>}
+    {market==='stocks'&&<section className="terminal-surface">
+      <div className="terminal-card-head"><h2>NSE / BSE equities</h2><LockKeyhole size={16}/></div>
+      <p role="status">Stock market adapter not operationally verified. No stock charts or prices are substituted from another market.</p>
+      <button className="terminal-action terminal-secondary-action" onClick={()=>openView('brokers')}>
+        Check approved providers <ArrowRight size={16}/></button>
+    </section>}
+    {market==='options'&&<section className="terminal-surface">
+      <div className="terminal-card-head"><h2>Options research and CE/PE feeds</h2><ShieldCheck size={16}/></div>
+      <p>{optionProvider==='simulation'
+        ? 'Strategy Studio uses deterministic options simulation. This never becomes a broker quote or order.'
+        : 'Upstox CE/PE requires exact contract, expiry and independently authorized private market-data access. No live option source is verified.'}
+        {' '}The strategy builder never silently substitutes one provider for another.</p>
+      <div className="qt-actions">
+        <button className="terminal-action" onClick={()=>openView('strategy')}>
+          Open Strategy Studio <ArrowRight size={16}/></button>
+        <button className="terminal-action terminal-secondary-action" onClick={()=>openView('private-live')}>
+          Private CE/PE access <LockKeyhole size={16}/></button>
+      </div>
+    </section>}
+    <details className="terminal-surface qt-disclosure qt-market-source-details">
+      <summary>Source status and access details</summary>
+      {market==='indices'&&<p className="terminal-footnote">Index symbols are from the local catalog, not a live Upstox lookup. A stored Analytics Token does not confirm available candles.</p>}
       <div className="qt-market-status-grid" role="status" aria-label="Selected provider status">
         <div><small>Provider connection</small><strong>{market==='indices'
           && tokenStatus?.schema==='QSYN-UPSTOX-ANALYTICS-STATUS/1'
@@ -147,7 +184,7 @@ export function MarketExplorer({theme,openView,CryptoChart,PrivateCharts}){
           ? (evidence.authenticated==='stored_unverified'
             ? 'Personal read-only Upstox token stored. Chart history and Rust streaming are checked separately when the chart opens.'
             : 'Store your Upstox Analytics Token under Data Providers & Connections to view personal index data.')
-          : market==='stocks'?'Stock market adapter not operationally verified; no invented NSE/BSE candles.'
+          : market==='stocks'?'Instrument discovery alone does not establish historical or live data access.'
           : 'Option research uses simulation. Live CE/PE requires a separately authorized broker subscription.'}
       </p>
       <div className="qt-actions">
@@ -156,53 +193,6 @@ export function MarketExplorer({theme,openView,CryptoChart,PrivateCharts}){
         <button className="terminal-action terminal-secondary-action" type="button"
           onClick={()=>openView('diagnostics')}>Source diagnostics <Activity size={15}/></button>
       </div>
-    </section>
-    {(market==='crypto'||market==='indices')&&!liveFeedEnabled&&<div
-      className="qt-market-feed-paused" role="status">
-      <Radio size={15}/> Live updates paused in this browser; historical candles remain accessible.
-    </div>}
-    {market==='crypto'&&<>
-      <p className="qt-market-chart-hint">Public crypto chart · {providerFor(provider).label} ·
-        {currentInstrument?.symbol||'No instrument'}.
-        Native chart search, indicators, watchlists and saved layouts remain available.</p>
-      {currentInstrument&&<CryptoChart key={currentInstrument.id} theme={theme}
-        embedded initialExchange={currentInstrument.exchange+':'+currentInstrument.market}
-        initialSymbol={currentInstrument.symbol} onPrivateIndexRequest={openPrivateIndex}/>}
-    </>}
-    {market==='indices'&&<>
-      <section className="terminal-surface">
-        <div className="terminal-card-head"><h2>Upstox personal index charts</h2><LockKeyhole size={17}/></div>
-          <p className="terminal-footnote">Index volume: N/A.
-            A zero-volume chart placeholder is not traded index volume.
-            Stocks and option contracts require separate verified volume feeds.</p>
-        <p>These seven index symbols come from QSYN's local catalog, not a live Upstox lookup.
-          A stored Analytics Token does not confirm available candles. Open a chart
-          to check genuine Rust historical data; Today uses an authenticated Upstox
-          V3 WebSocket during market hours. No synthetic prices are substituted.</p>
-      </section>
-      {currentInstrument&&<PrivateIndexHistoryChart key={currentInstrument.id}
-        symbol={currentInstrument.symbol}/>}
-    </>}
-    {market!=='crypto'&&<UpstoxInstrumentSearch/>}
-    {market==='stocks'&&<section className="terminal-surface">
-      <div className="terminal-card-head"><h2>NSE / BSE equities</h2><LockKeyhole size={16}/></div>
-      <p>A general cash-equity data provider has not been verified end to end.
-        No stock charts or prices are substituted from another market.</p>
-      <button className="terminal-action terminal-secondary-action" onClick={()=>openView('brokers')}>
-        Check approved providers <ArrowRight size={16}/></button>
-    </section>}
-    {market==='options'&&<section className="terminal-surface">
-      <div className="terminal-card-head"><h2>Options research and CE/PE feeds</h2><ShieldCheck size={16}/></div>
-      <p>{optionProvider==='simulation'
-        ? 'Strategy Studio uses deterministic options simulation. This never becomes a broker quote or order.'
-        : 'Upstox CE/PE requires exact contract, expiry and independently authorized private market-data access. No live option source is verified.'}
-        {' '}The strategy builder never silently substitutes one provider for another.</p>
-      <div className="qt-actions">
-        <button className="terminal-action" onClick={()=>openView('strategy')}>
-          Open Strategy Studio <ArrowRight size={16}/></button>
-        <button className="terminal-action terminal-secondary-action" onClick={()=>openView('private-live')}>
-          Private CE/PE access <LockKeyhole size={16}/></button>
-      </div>
-    </section>}
+    </details>
   </div>;
 }

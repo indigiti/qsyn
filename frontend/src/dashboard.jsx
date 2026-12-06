@@ -1,20 +1,12 @@
 /** QSYN operational landing: evidence first, never fabricated market prices. */
 import React,{useEffect,useState} from 'react';
-import {Activity,ArrowRight,CandlestickChart,Radio,RefreshCw,
-  ShieldCheck,Wallet} from 'lucide-react';
+import {ArrowRight,CandlestickChart,Radio,RefreshCw,ShieldCheck} from 'lucide-react';
 import {LiveFeedSwitch,useLiveFeedPreference} from './live-feed-switch.jsx';
 import {fetchDashboardStatus} from './dashboard-status.js';
 import './dashboard.css';
 
 const EMPTY={account:'unavailable',catalog:'unavailable',counts:null,
   importDay:null,today:false,live:'unavailable'};
-function Destination({icon:Icon,title,detail,onClick}){
-  return <button type="button" className="qd-destination" onClick={onClick}>
-    <Icon size={19} aria-hidden="true"/>
-    <span><strong>{title}</strong><small>{detail}</small></span>
-    <ArrowRight size={16} aria-hidden="true"/>
-  </button>;
-}
 function Metric({label,value,detail,state='neutral',children}){
   return <section className="qd-panel qd-metric">
     <h2>{label}</h2>
@@ -61,7 +53,7 @@ export function DashboardCockpit({openView}){
     <header className="qd-heading">
       <div><p className="terminal-eyebrow">QSYN / TERMINAL</p>
         <h1>Dashboard</h1>
-        <p>Market access and read-only operational status.</p>
+        <p>Market research workspace</p>
       </div>
       <div className="qd-heading-actions">
         <span className="qd-safety"><ShieldCheck size={14} aria-hidden="true"/>
@@ -73,6 +65,12 @@ export function DashboardCockpit({openView}){
         </button>
       </div>
     </header>
+    <section className="qd-launch" aria-label="Chart workspace">
+      <div className="qd-launch-icon"><CandlestickChart size={26} aria-hidden="true"/></div>
+      <div><h2>Open a market chart</h2><p>Crypto and private Indian indices · SMC Pro, Wick Science and native chart tools.</p></div>
+      <button className="terminal-action" type="button" onClick={()=>openView('markets')}>Open Markets <ArrowRight size={16}/></button>
+    </section>
+    <div className="qd-section-heading"><h2>Data readiness</h2><p>Stored configuration is not verified market access.</p></div>
     <section className="qd-overview" aria-label="QSYN operational status">
       <section className="qd-panel qd-metric qd-feed" aria-label="Live feed control">
         <h2><Radio size={16} aria-hidden="true"/> Live chart feed</h2>
@@ -94,7 +92,7 @@ export function DashboardCockpit({openView}){
         state={!pending.master&&summary.catalog==='ready'?'ready':'neutral'}
         detail={pending.master?'Checking private master-list import…':catalogText}>
         <button className="qd-inline-action" type="button" onClick={()=>openView('markets')}>
-          Open Markets <ArrowRight size={14} aria-hidden="true"/>
+          Browse symbols <ArrowRight size={14} aria-hidden="true"/>
         </button>
       </Metric>
       <Metric label="Index live data" value={liveValue}
@@ -105,24 +103,8 @@ export function DashboardCockpit({openView}){
         </button>
       </Metric>
     </section>
-    <section className="qd-navigation" aria-label="Quick access">
-      <div className="qd-section-heading">
-        <h2>Quick access</h2><p>Open the existing terminal workspace.</p>
-      </div>
-      <div className="qd-destinations">
-        <Destination icon={CandlestickChart} title="Markets"
-          detail="Charts, instrument masters and historical data"
-          onClick={()=>openView('markets')}/>
-        <Destination icon={Wallet} title="Data providers"
-          detail="Upstox authentication and feed connections"
-          onClick={()=>openView('brokers')}/>
-        <Destination icon={Activity} title="Diagnostics"
-          detail="Service checks and failure reports"
-          onClick={()=>openView('diagnostics')}/>
-      </div>
-    </section>
     <nav className="qd-secondary" aria-label="Secondary research workspaces">
-      <span>Research tools</span>
+      <span>Research & replay</span>
       <button type="button" onClick={()=>openView('strategy')}>Strategy Studio (simulation)</button>
       <button type="button" onClick={()=>openView('workspaces')}>Saved chart workspaces</button>
     </nav>

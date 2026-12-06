@@ -169,7 +169,7 @@ export function StrategyWorkspace({theme}){
   },[market,pending]);
   return <div className="terminal-page qt-unified">
     <header className="terminal-title"><div><p className="terminal-eyebrow">OPTIONS RESEARCH · SIMULATION</p>
-      <h1>Strategy Studio</h1><p>Shares QSYN's versioned market-source validation. Current option contracts and candles are explicitly deterministic simulation; live Upstox feeds and orders remain separate and unavailable in this research mode.</p></div></header>
+      <h1>Strategy Studio</h1><p>Build and compare simulated option baskets. Fictional data only; no live orders.</p></div></header>
     <section className="terminal-surface">
       <div className="qt-actions qt-field-row">
         <label>Underlying<select aria-label="Strategy underlying" value={underlying} onChange={e=>setUnderlying(e.target.value)}>

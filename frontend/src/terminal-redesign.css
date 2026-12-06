@@ -1,0 +1,80 @@
+/* Unified protected terminal visual system. Never target the public homepage
+   or OpenAlgo's native toolbar/canvas internals. */
+.terminal-shell{--qt-sidebar-width:210px;--qt-bar-height:58px;--qt-radius:10px;--qt-gap:14px;--qt-primary-ink:#fff}
+:root[data-qsyn-theme="dark"] .terminal-shell{--q-bg:#0b111b;--q-side:#101824;--q-card:#141e2b;--q-line:#2b394b;--q-fg:#e6eef8;--q-muted:#a3b2c6;--q-accent:#7bc5f7;--q-hover:#1d2c3f;--qt-primary-ink:#0b2033}
+:root[data-qsyn-theme="light"] .terminal-shell{--q-bg:#f4f6f9;--q-side:#fff;--q-card:#fff;--q-line:#d9e1ea;--q-fg:#172b41;--q-muted:#56677b;--q-accent:#185b94;--q-hover:#e9f0f7}
+.terminal-shell .terminal-topbar{height:var(--qt-bar-height);padding-inline:18px;gap:10px}
+.terminal-shell .terminal-sidebar{top:var(--qt-bar-height);width:var(--qt-sidebar-width)}
+.terminal-shell .terminal-sidebar-inner{padding:16px 10px}
+.terminal-shell .terminal-nav-item{min-height:44px;gap:10px;padding:10px 12px;border-radius:7px;line-height:1.35}
+.terminal-shell .terminal-nav-item.active{box-shadow:inset 3px 0 var(--q-accent)}
+.terminal-shell .terminal-main{min-width:0;margin-left:var(--qt-sidebar-width);padding:calc(var(--qt-bar-height) + 23px) 24px 48px;max-width:none}
+.terminal-shell .terminal-page{width:100%;min-width:0;max-width:1440px}
+.terminal-shell .terminal-title{margin-bottom:14px;align-items:center}
+.terminal-shell .terminal-title h1{font-size:27px;line-height:1.25;letter-spacing:-.035em}
+.terminal-shell .terminal-eyebrow{font-size:10px;letter-spacing:.095em}
+.terminal-shell .terminal-surface,.terminal-shell .terminal-chart-card{border-radius:var(--qt-radius);padding:16px;min-width:0}
+.terminal-shell .terminal-action{min-height:38px;font-size:12px;line-height:1.35;border-radius:7px;color:var(--qt-primary-ink);font-weight:650;justify-content:center}
+.terminal-shell .terminal-secondary-action{color:var(--q-fg)}
+.terminal-shell button:disabled{cursor:not-allowed;opacity:.6}
+.terminal-shell :is(input,select,button,a,summary):focus-visible{outline:2px solid var(--q-accent);outline-offset:3px}
+.terminal-shell .terminal-alert{flex-wrap:wrap;overflow-wrap:anywhere;margin-bottom:14px}
+.terminal-shell .terminal-alert>span{flex:1 1 220px;min-width:0}
+.terminal-shell .terminal-about{display:block;margin-top:auto;padding:12px 10px;color:var(--q-muted)}
+.terminal-shell .terminal-about summary{cursor:pointer}
+.terminal-shell .terminal-about>div{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}
+.terminal-shell .qt-unified{gap:var(--qt-gap)}
+.terminal-shell .qt-section-tabs{display:flex;gap:4px;border-bottom:1px solid var(--q-line)}
+.terminal-shell .qt-section-tabs button{min-height:42px;padding:9px 16px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--q-muted);font-weight:650;cursor:pointer}
+.terminal-shell .qt-section-tabs button[aria-pressed=true]{color:var(--q-accent);border-bottom-color:var(--q-accent)}
+.terminal-shell .qt-provider-content{display:flex;flex-direction:column;gap:14px;min-width:0}
+.terminal-shell .qt-provider-content .terminal-card-head{flex-wrap:wrap}
+.terminal-shell .qt-form label{width:100%;min-width:0}
+.terminal-shell .qt-form input{max-width:100%;width:100%;min-width:0}
+.terminal-shell .qt-disclosure>summary{cursor:pointer;color:var(--q-fg);font-size:13px;font-weight:650;line-height:1.5;padding:4px 0}
+.terminal-shell .qt-disclosure[open]>summary{margin-bottom:12px}
+.terminal-shell .qt-disclosure pre{max-width:100%;overflow:auto}
+.terminal-shell .qt-market-explorer{gap:10px;max-width:1700px}
+.terminal-shell .qt-market-families{gap:4px;border-bottom:1px solid var(--q-line)}
+.terminal-shell .qt-market-family{border-radius:7px 7px 0 0;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--q-muted)}
+.terminal-shell .qt-market-family.selected{background:var(--q-hover);color:var(--q-accent);border-bottom-color:var(--q-accent)}
+.terminal-shell .qt-market-control-row{gap:10px}
+.terminal-shell .qt-market-source-panel{padding:12px}
+.terminal-shell .qt-market-index-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--q-muted);font-size:12px}
+.terminal-shell .qt-market-index-note strong{color:var(--q-fg);font-weight:650}
+.terminal-shell .qt-market-source-details .qt-market-status-grid{border-top:0;padding-top:0}
+.terminal-shell .qt-market-source-details .qt-actions{margin-bottom:0}
+.terminal-shell .terminal-market-embedded .qsyn-crypto-grid{height:min(78vh,840px);min-height:470px}
+.terminal-shell .qt-private-history-chart .terminal-card-head{flex-wrap:wrap;margin-bottom:0}
+.terminal-shell .qt-private-history-chart .terminal-card-head h3{font-size:16px;margin:0}
+.terminal-shell .qt-private-history-chart>.terminal-action{align-self:flex-start}
+.terminal-shell .qt-private-history-chart .terminal-footnote{margin:0}
+.terminal-shell .qt-summary>.terminal-surface{gap:6px;padding:15px}
+.terminal-shell .qt-table th,.terminal-shell .qt-table td{padding:9px 10px}
+.terminal-shell .qt-table th{position:sticky;top:0;background:var(--q-card)}
+.terminal-shell .qt-table-wrap{border:1px solid var(--q-line);border-radius:8px;max-width:100%}
+.terminal-shell .qt-two,.terminal-shell .qt-summary{gap:12px}
+.terminal-shell .qsyn-replay-tools{margin-top:16px}
+.terminal-shell .qsyn-replay-tools .terminal-surface{border:0;padding:0;background:transparent}
+@media(max-width:1050px){
+ .terminal-shell{--qt-sidebar-width:188px}
+ .terminal-shell .terminal-main{padding-inline:16px}
+}
+@media(max-width:700px){
+ .terminal-shell{--qt-bar-height:56px}
+ .terminal-shell .terminal-topbar{padding-inline:8px}
+ .terminal-shell .terminal-top-left,.terminal-shell .terminal-top-right{gap:5px}
+ .terminal-shell .terminal-sidebar{width:min(80vw,290px)}
+ .terminal-shell .terminal-main{margin-left:0;padding:72px 12px 90px}
+ .terminal-shell .terminal-title{align-items:flex-start;flex-wrap:wrap;gap:8px}
+ .terminal-shell .terminal-title h1{font-size:23px}
+ .terminal-shell .terminal-surface,.terminal-shell .terminal-chart-card{padding:12px}
+ .terminal-shell .terminal-bottom-nav button{flex:1;min-width:0;padding:6px 3px;line-height:1.2}
+ .terminal-shell .terminal-bottom-nav button span{max-width:100%;overflow-wrap:anywhere}
+ .terminal-shell .terminal-market-embedded .qsyn-crypto-grid{height:65vh;min-height:400px}
+ .terminal-shell .qt-market-families{gap:2px}
+ .terminal-shell .qt-market-family{padding:9px 3px}
+ .terminal-shell .qt-summary{grid-template-columns:1fr}
+ .terminal-shell .qt-market-source-panel select{min-width:0;max-width:100%}
+ .terminal-shell .qt-provider-content .qt-actions{flex-wrap:wrap}
+}
