@@ -59,6 +59,12 @@ try {
         && $stored['retention_entitlement_verified']===false,'no_rights_claim');
     must(!Api::store($base,'expected-account','too-short',$provider),'short_rejected');
     must(!Api::store($base,'expected-account',$token.' '.chr(10),$provider),'newline_rejected');
+    must(!Api::store($base,'expected-account',$token.'!', $provider),'unsupported_bearer_rejected_before_provider');
+    $invalid=$stored;
+    $invalid['access_token']=$token.'!';
+    file_put_contents($p,json_encode($invalid,JSON_THROW_ON_ERROR));
+    must(Api::verifyStored($base,'expected-account',static fn(string $value): bool=>true)===null,'legacy_unusable_bearer_not_ready');
+    file_put_contents($p,json_encode($stored,JSON_THROW_ON_ERROR));
     must($calls===1,'invalid_tokens_never_sent_to_provider');
     must(!Api::store($base,'expected-account',str_repeat('Z',64),
         static fn(string $token): bool=>false),'provider_failure_not_stored');

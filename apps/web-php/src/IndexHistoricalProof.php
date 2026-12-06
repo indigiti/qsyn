@@ -78,6 +78,7 @@ final class IndexHistoricalProof
             || ($data['display_entitlement_verified'] ?? null) !== false
             || ($data['retention_entitlement_verified'] ?? null) !== false
             || !is_string($data['created_at'] ?? null)
+            || $data['created_at'] === ''
             || !is_string($data['access_token'] ?? null)) return null;
         $token=$data['access_token'];
         return strlen($token) >= 20 && strlen($token) <= 8192

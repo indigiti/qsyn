@@ -140,8 +140,13 @@ export class PrivateIndexHistoryFeed {
           stop();
           return;
         }
-        const auth=await response.json();
-        if(!response.ok)throw Error(auth.error||'RUST_PERSONAL_TICKET_UNAVAILABLE');
+        const auth=await response.json().catch(()=>null);
+        if(response.status===409&&auth?.error==='upstox_analytics_token_not_ready'){
+          this.onLive('UPSTOX_PERSONAL_TOKEN_UNAVAILABLE');
+          stop();
+          return;
+        }
+        if(!response.ok||!auth)throw Error('RUST_PERSONAL_TICKET_UNAVAILABLE');
         if(auth.schema!=='QSYN-PERSONAL-INDEX-RUST-TICKET/1'||
            auth.symbol!==this.symbol||auth.trading_enabled!==false||
            auth.websocket_path!=='/qsyn/ws/personal-index'||

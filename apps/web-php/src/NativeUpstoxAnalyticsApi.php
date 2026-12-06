@@ -153,8 +153,7 @@ final class NativeUpstoxAnalyticsApi
     public static function store(string $root, string $user, string $token, callable $authorize): bool
     {
         if (strlen($token) < 20 || strlen($token) > 8192
-            || preg_match('/\A[\x21-\x7e]+\z/D', $token) !== 1
-            || str_contains($token, '\\') || str_contains($token, '"')) return false;
+            || preg_match('/\A[A-Za-z0-9._~+\/=\-]+\z/D', $token) !== 1) return false;
         if ($authorize($token) !== true) return false;
         self::withLock($root, static function() use ($root, $user, $token): void {
             $path = $root . '/' . self::FILE;
@@ -201,14 +200,14 @@ final class NativeUpstoxAnalyticsApi
             || ($record['broker'] ?? null) !== 'upstox'
             || ($record['user_id'] ?? null) !== $expectedUser
             || !is_string($record['created_at'] ?? null)
+            || $record['created_at'] === ''
             || ($record['order_routing_enabled'] ?? null) !== false
             || ($record['display_entitlement_verified'] ?? null) !== false
             || ($record['retention_entitlement_verified'] ?? null) !== false
             || !is_string($record['access_token'] ?? null)) return null;
         $token = $record['access_token'];
         if (strlen($token) < 20 || strlen($token) > 8192
-            || preg_match('/\A[\x21-\x7e]+\z/D', $token) !== 1
-            || str_contains($token, '\\') || str_contains($token, '"')) return null;
+            || preg_match('/\A[A-Za-z0-9._~+\/=\-]+\z/D', $token) !== 1) return null;
         try {
             return $authorize($token) === true;
         } catch (\Throwable) {
@@ -261,9 +260,15 @@ final class NativeUpstoxAnalyticsApi
                 'code'=>'UPSTOX_ANALYTICS_BIND_EXPECTED_USER_REQUIRED']];
         }
         if ($action === 'status') {
-            $stored = self::privateFile($root . '/' . self::FILE, 16384);
+            // Local format + account binding only; no provider request on status.
+            // A file existing is not proof it can be consumed by the chart.
+            $filePresent = file_exists($root . '/' . self::FILE) || is_link($root . '/' . self::FILE);
+            $stored = self::verifyStored($root, $user, static fn(string $token): bool=>true) === true;
             return [200, [
                 'schema'=>self::STATUS, 'token_stored'=>$stored,
+                'token_file_present'=>$filePresent,
+                'diagnostic_code'=>$stored?'UPSTOX_ANALYTICS_LOCAL_READY':($filePresent
+                    ?'UPSTOX_ANALYTICS_LOCAL_RECORD_INVALID':'UPSTOX_ANALYTICS_TOKEN_MISSING'),
                 'provider_feed_authorized_now'=>false,
                 'provider_account_identity_verified'=>false,
                 'index_feed_activated'=>false,'trading_enabled'=>false,

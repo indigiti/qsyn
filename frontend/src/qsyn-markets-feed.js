@@ -115,8 +115,8 @@ export class QsynMarketsFeed extends QsynCryptoFeed {
           headers:{Accept:'application/json'}
         }).catch(()=>null);
         if(owner?.ok){
-          const state=await owner.json();
-          if(state.schema==='QSYN-PERSONAL-INDEX-OWNER-VIEWER/1'
+          const state=await owner.json().catch(()=>null);
+          if(state?.schema==='QSYN-PERSONAL-INDEX-OWNER-VIEWER/1'
             && ['owner-ip-allowlist','owner-browser-grant'].includes(state.access)
             && state.trading_enabled===false
             && state.public_redistribution_allowed===false
@@ -130,15 +130,20 @@ export class QsynMarketsFeed extends QsynCryptoFeed {
           method:'GET',credentials:'same-origin',cache:'no-store',
           headers:{Accept:'application/json'},
         });
-        if(!response.ok)throw Error(response.status===401
-          ?'QSYN_ADMIN_LOGIN_REQUIRED':'UPSTOX_PERSONAL_TOKEN_UNAVAILABLE');
-        const data=await response.json();
-        if(data.schema!=='QSYN-INDEX-HISTORICAL-PROOF/1'
-          ||data.token_present!==true
+        // Do not call a CDN denial, disabled endpoint, or malformed response
+        // a missing Upstox token. Only a valid proof can establish that.
+        if(response.status===401)throw Error('QSYN_ADMIN_LOGIN_REQUIRED');
+        if(response.status===403)throw Error('PRIVATE_INDEX_ACCESS_DENIED');
+        if(!response.ok)throw Error('QSYN_INDEX_PROOF_UNAVAILABLE');
+        const data=await response.json().catch(()=>null);
+        if(data?.schema!=='QSYN-INDEX-HISTORICAL-PROOF/1'
+          ||data.trading_enabled!==false
+          ||typeof data.token_present!=='boolean'
           ||typeof data.csrf!=='string'
           ||!/^[a-f0-9]{64}$/i.test(data.csrf)
           ||!/^20\d{2}-\d{2}-\d{2}$/.test(data.suggested_day_ist))
-          throw Error('UPSTOX_PERSONAL_TOKEN_UNAVAILABLE');
+          throw Error('QSYN_INDEX_PROOF_UNAVAILABLE');
+        if(!data.token_present)throw Error('UPSTOX_PERSONAL_TOKEN_UNAVAILABLE');
         return data;
       })().catch(e=>{
         this.personalProof=null;
@@ -183,15 +188,16 @@ export class QsynMarketsFeed extends QsynCryptoFeed {
       onStatus:msg=>{if(!this.closed)this.onState(instrument.name+' · '+msg);},
       onLive:msg=>{
         if(this.closed)return;
-        if(msg==='PRIVATE_INDEX_ACCESS_DENIED'){
+        if(['PRIVATE_INDEX_ACCESS_DENIED','UPSTOX_PERSONAL_TOKEN_UNAVAILABLE'].includes(msg)){
           this._invalidateIndexAccess(instrument);
-          const blockedKey=key+':authorization';
+          const reason=msg==='UPSTOX_PERSONAL_TOKEN_UNAVAILABLE'?'token':'authorization';
+          const blockedKey=key+':'+reason;
           if(this.lastBlockedKey!==blockedKey){
             this.lastBlockedKey=blockedKey;
             this.onBlockedIndex({exchange:instrument.exchange,
-              symbol:instrument.symbol,name:instrument.name,reason:'authorization'});
+              symbol:instrument.symbol,name:instrument.name,reason});
           }
-          this.onState(instrument.name+' · private index access expired; reauthorize');
+          this.onState(instrument.name+' · '+(reason==='token'?'Analytics Token not ready':'private index access expired; reauthorize'));
           return;
         }
         this.onState((this.historyStatus.get(key)||
@@ -439,7 +445,7 @@ export class QsynMarketsFeed extends QsynCryptoFeed {
       this._cacheIndexDay(instrument,day,merged);
       return merged;
     }catch(error){
-      if(error?.message==='PRIVATE_INDEX_ACCESS_DENIED')throw error;
+      if(['PRIVATE_INDEX_ACCESS_DENIED','QSYN_ADMIN_LOGIN_REQUIRED','UPSTOX_PERSONAL_TOKEN_UNAVAILABLE'].includes(error?.message))throw error;
       if(!signal?.aborted)this.onState(instrument.name+' · provider gap recovery unavailable');
       return bars;
     }
@@ -504,13 +510,14 @@ export class QsynMarketsFeed extends QsynCryptoFeed {
     }catch(error){
       if(this.closed||req.signal?.aborted||invalid()||error?.name==='AbortError')
         return {bars:[],hasMore:false};
-      if(error?.message==='PRIVATE_INDEX_ACCESS_DENIED'){
+      if(['PRIVATE_INDEX_ACCESS_DENIED','QSYN_ADMIN_LOGIN_REQUIRED','UPSTOX_PERSONAL_TOKEN_UNAVAILABLE'].includes(error?.message)){
         this._invalidateIndexAccess(instrument);
-        const blockedKey=instrument.id+':authorization';
+        const reason=error.message==='UPSTOX_PERSONAL_TOKEN_UNAVAILABLE'?'token':'authorization';
+        const blockedKey=instrument.id+':'+reason;
         if(this.lastBlockedKey!==blockedKey){
           this.lastBlockedKey=blockedKey;
           this.onBlockedIndex({exchange:instrument.exchange,symbol:instrument.symbol,
-            name:instrument.name,reason:'authorization'});
+            name:instrument.name,reason});
         }
         return {bars:[],hasMore:false};
       }
@@ -564,11 +571,12 @@ export class QsynMarketsFeed extends QsynCryptoFeed {
               mergeProviderGapBars(current,fixed,60,{index:true}));
             opts.onResync?.();
           })().catch(error=>{
-            if(valid()&&error?.message==='PRIVATE_INDEX_ACCESS_DENIED'){
+            if(valid()&&['PRIVATE_INDEX_ACCESS_DENIED','QSYN_ADMIN_LOGIN_REQUIRED','UPSTOX_PERSONAL_TOKEN_UNAVAILABLE'].includes(error?.message)){
               this._invalidateIndexAccess(instrument);
-              this.lastBlockedKey=instrument.id+':authorization';
+              const reason=error.message==='UPSTOX_PERSONAL_TOKEN_UNAVAILABLE'?'token':'authorization';
+              this.lastBlockedKey=instrument.id+':'+reason;
               this.onBlockedIndex({exchange:instrument.exchange,symbol:instrument.symbol,
-                name:instrument.name,reason:'authorization'});
+                name:instrument.name,reason});
             }
           }).finally(()=>{
             if(this.indexGapPending.get(key)===pending)this.indexGapPending.delete(key);
