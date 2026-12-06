@@ -61,6 +61,6 @@ $cssVersion = (string) (@filemtime($css) ?: '0');
     <p style="padding:24px;font:14px system-ui">QSYN trading terminal · loading simulated workspace…</p>
   </div>
   <noscript>JavaScript is required for this chart terminal.</noscript>
-  <script nonce="<?= htmlspecialchars($qsynCspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/qsyn/assets/terminal.js?v=<?= rawurlencode($jsVersion) ?>" defer></script>
+  <script nonce="<?= htmlspecialchars($qsynCspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/qsyn/assets/terminal.js?v=<?= rawurlencode($jsVersion) ?>" type="module"></script>
 </body>
 </html>
