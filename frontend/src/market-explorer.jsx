@@ -161,6 +161,7 @@ export function MarketExplorer({theme,openView,CryptoChart,PrivateCharts}){
     </section>}
     <details className="terminal-surface qt-disclosure qt-market-source-details">
       <summary>Source status and access details</summary>
+      {market==='indices'&&<p className="terminal-footnote">Index symbols are from the local catalog, not a live Upstox lookup. A stored Analytics Token does not confirm available candles.</p>}
       <div className="qt-market-status-grid" role="status" aria-label="Selected provider status">
         <div><small>Provider connection</small><strong>{market==='indices'
           && tokenStatus?.schema==='QSYN-UPSTOX-ANALYTICS-STATUS/1'
