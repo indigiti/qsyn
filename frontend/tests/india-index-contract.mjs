@@ -72,6 +72,27 @@ try {
   assert.equal(blockedEvents.length,1,'blocked index state must not repeat');
   blockedFeed.destroy();
 
+  // A missing token is distinct from an edge denial or an unavailable proof.
+  for(const [status,body,expected] of [
+    [403,null,'authorization'],[503,null,'history'],
+    [200,{schema:'invalid'},'history'],
+    [200,{schema:'QSYN-INDEX-HISTORICAL-PROOF/1',token_present:false,
+      csrf:'a'.repeat(64),suggested_day_ist:'2026-12-04',trading_enabled:false},'token']
+  ]){
+    const events=[];let historyCalls=0;
+    globalThis.fetch=async url=>{
+      if(url==='/qsyn/api/v1/owner-index/status')return {ok:false,status:403};
+      if(url==='/qsyn/api/v1/admin/upstox/index-history-proof')
+        return {ok:status===200,status,json:async()=>body};
+      historyCalls++;throw Error('unexpected history request');
+    };
+    const f=new QsynMarketsFeed(()=>{},{onBlockedIndex:x=>events.push(x)});
+    assert.deepEqual(await f.getBars(indexReq),[]);
+    assert.equal(events[0].reason,expected);
+    assert.equal(historyCalls,0);
+    f.destroy();
+  }
+
   // An explicitly allowlisted personal viewer can chart all seven indices
   // without an administrator session. Its endpoints stay separate from admin.
   const ownerSymbols=[],ownerRequests=[];

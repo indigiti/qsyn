@@ -442,7 +442,9 @@ function NativeUpstoxPanel({refreshTick=0}){
       {analytics ? <>
         <p role="status">{analytics.token_stored
           ? 'Analytics Token stored securely. Verify authorization, then open an index chart to check Rust historical candles. Live ticks require a working Upstox V3 connection during market hours.'
-          : 'No Analytics Token stored. Import your Upstox Analytics Token to start.'}</p>
+          : analytics.token_file_present===true
+            ? 'A local token record exists but failed secure format or account validation. Verify your account binding and replace the token; an unsafe file requires operator repair.'
+            : 'No Analytics Token stored. Import your Upstox Analytics Token to start.'}</p>
         <form className="qt-form qt-openalgo-setup" autoComplete="off"
           onSubmit={e=>{e.preventDefault();void analyticsAction('import');}}>
           <label>Analytics Token (not app API secret)
@@ -468,7 +470,7 @@ function NativeUpstoxPanel({refreshTick=0}){
               disabled={busy||!analytics.token_stored}
               onClick={()=>void analyticsAction('verify')}>Verify stored token</button>
             <button className="terminal-action terminal-secondary-action" type="button"
-              disabled={busy||!analytics.token_stored}
+              disabled={busy||!(analytics.token_stored||analytics.token_file_present===true)}
               onClick={()=>void analyticsAction('clear')}>Remove local token</button>
           </div>
         </form>

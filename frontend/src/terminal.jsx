@@ -364,7 +364,7 @@ function HomepageChart({ theme, embedded = false,
           <p>{ownerError||(blockedIndex.reason==='history'
             ? 'Index history is temporarily unavailable.'
             : blockedIndex.reason==='token'
-              ? 'Private Upstox data is not configured or authorized.'
+              ? 'The private Upstox Analytics Token is missing or not usable. Open Data Providers to verify or replace it.'
               : 'Your session is active, but index access is unavailable.')}</p>}
         <div className="qsyn-india-note-actions">
           {blockedIndex.reason==='authorization'&&ownerSession==='unavailable'&&
@@ -373,6 +373,9 @@ function HomepageChart({ theme, embedded = false,
             <button type="button" onClick={()=>window.location.reload()}>Retry chart</button>}
           {blockedIndex.reason==='authorization'&&ownerSession==='unavailable'&&
             <button type="button" onClick={()=>setOwnerRetry(n=>n+1)}>Retry</button>}
+          {blockedIndex.reason==='token'&&<a href="/qsyn/terminal/brokers">Data Providers</a>}
+          {blockedIndex.reason!=='authorization'&&
+            <button type="button" onClick={()=>window.location.reload()}>Retry chart</button>}
           {(blockedIndex.reason!=='authorization'||ownerSession==='authenticated')&&
             <a href="/qsyn/terminal/diagnostics">Diagnostics</a>}
         </div>

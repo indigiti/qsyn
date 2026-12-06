@@ -121,6 +121,17 @@ def check_staging(root, enforce_executable=True):
                 if path.is_file():
                     output.write(path, path.relative_to(root).as_posix())
         actual = archive.stat().st_size
+        # Attribute growth to real compressed entries, not raw source sizes.
+        # Report only staged release paths, never file contents or runtime secrets.
+        with ZipFile(archive) as output:
+            infos = sorted(output.infolist(), key=lambda x: x.compress_size, reverse=True)
+        print("Largest release entries (raw bytes / level-9 compressed bytes):")
+        for entry in infos[:12]:
+            print(f"  {entry.filename}: {entry.file_size:,} / {entry.compress_size:,}")
+        raw_total = sum(entry.file_size for entry in infos)
+        compressed_total = sum(entry.compress_size for entry in infos)
+        print(f"Release totals: {raw_total:,} raw; {compressed_total:,} compressed entries; "
+              f"{actual-compressed_total:,} ZIP overhead")
     require(actual <= MAX_PAYLOAD_ZIP_BYTES,
             f"RUST_PAYLOAD_ZIP_BUDGET_EXCEEDED:{actual}>{MAX_PAYLOAD_ZIP_BYTES}")
     print(f"PASS: estimated level-9 deployment ZIP {actual:,} <= "
