@@ -147,7 +147,7 @@ export function DiagnosticsWorkspace(){
   }
   return <div className="terminal-page qt-unified">
     <PanelTitle eyebrow="OBSERVABILITY · READ ONLY" title="Diagnostics & feed health"
-      description="Seven public exchange workers, Rust status and India market-data readiness inside one terminal.">
+      description="Exchange feed freshness, missing history and service status.">
       <div className="qt-actions">
         <button className="terminal-action terminal-secondary-action" disabled={busy}
           onClick={()=>void probe(new AbortController().signal)}><RefreshCw size={16}/> Refresh</button>
@@ -155,39 +155,6 @@ export function DiagnosticsWorkspace(){
           <ClipboardCopy size={16}/> Copy report</button>
       </div>
     </PanelTitle>
-    <section className="terminal-surface" aria-label="Administrator diagnostics center">
-      <div className="terminal-card-head"><h2>Administrator diagnostics center</h2><ShieldCheck size={18}/></div>
-      <p>Read-only audit of session state, private Upstox configuration and Rust index
-        worker packaging. This does not use tokens to contact Upstox, start a feed or place orders.</p>
-      <div className="qt-actions">
-        <button type="button" className="terminal-action" disabled={auditLoading}
-          onClick={()=>void runAdminAudit()}><RefreshCw size={15}/>
-          {auditLoading?' Checking…':'Run secure audit'}</button>
-        <button type="button" className="terminal-action terminal-secondary-action"
-          disabled={ownerGrantBusy} onClick={()=>void authorizeOwnerBrowser()}>
-          <ShieldCheck size={15}/>{ownerGrantBusy?' Enabling…':' Enable personal index charts in this browser'}</button>
-        <button type="button" className="terminal-action terminal-secondary-action"
-          disabled={!adminAudit}
-          onClick={()=>void navigator.clipboard?.writeText(JSON.stringify(adminAudit,null,2))}>
-          <ClipboardCopy size={15}/> Copy diagnostic JSON</button>
-      </div>
-      {ownerGrantMessage&&<p role="status">{ownerGrantMessage}</p>}
-      {auditError&&<p role="alert">Diagnostic check: {auditError}.
-        The admin login or server connectivity may need attention.</p>}
-      {adminAudit&&<div>
-        <p role="status">Checked {adminAudit.checked_at_utc} · Request ID {adminAudit.request_id}</p>
-        <div className="qt-table-wrap"><table className="qt-table">
-          <thead><tr><th>Component</th><th>Reported state</th><th>Code</th></tr></thead>
-          <tbody>{(adminAudit.components||[]).map(c=><tr key={c.component}>
-            <td>{c.component}</td><td>{c.status}</td><td><code>{c.code}</code></td>
-          </tr>)}</tbody>
-        </table></div>
-        <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',fontSize:12}}>
-          {JSON.stringify(adminAudit,null,2)}</pre>
-        <p className="terminal-footnote">No broker credentials, access tokens, administrator
-          password, session cookie values or private paths are included.</p>
-      </div>}
-    </section>
     <div className="qt-summary">
       <section className="terminal-surface"><Activity size={19}/><span>Public crypto venues</span>
         <strong>{VENUES.filter(x=>rows[x]?.feed?.state==='websocket'&&rows[x]?.feed?.fresh===true).length} / 7 fresh</strong></section>
@@ -214,13 +181,48 @@ export function DiagnosticsWorkspace(){
       </table></div>
       <p className="terminal-footnote">A fresh WebSocket does not guarantee uninterrupted history. Coinbase intermittent missing candles remain observable. No synthetic candles are substituted.</p>
     </section>
+    <section className="terminal-surface" aria-label="Administrator diagnostics center">
+      <div className="terminal-card-head"><h2>Administrator diagnostics center</h2><ShieldCheck size={18}/></div>
+      <p className="qt-message">Inspect private account configuration and index runtime. Read-only; no Upstox requests or orders.</p>
+      <div className="qt-actions">
+        <button type="button" className="terminal-action" disabled={auditLoading}
+          onClick={()=>void runAdminAudit()}><RefreshCw size={15}/>
+          {auditLoading?' Checking…':'Run secure audit'}</button>
+        <button type="button" className="terminal-action terminal-secondary-action"
+          disabled={ownerGrantBusy} onClick={()=>void authorizeOwnerBrowser()}>
+          <ShieldCheck size={15}/>{ownerGrantBusy?' Enabling…':' Enable personal index charts in this browser'}</button>
+        <button type="button" className="terminal-action terminal-secondary-action"
+          disabled={!adminAudit}
+          onClick={()=>void navigator.clipboard?.writeText(JSON.stringify(adminAudit,null,2))}>
+          <ClipboardCopy size={15}/> Copy diagnostic JSON</button>
+      </div>
+      {ownerGrantMessage&&<p role="status">{ownerGrantMessage}</p>}
+      {auditError&&<p role="alert">Diagnostic check: {auditError}.
+        The admin login or server connectivity may need attention.</p>}
+      {adminAudit&&<div>
+        <p role="status">Checked {adminAudit.checked_at_utc} · Request ID {adminAudit.request_id}</p>
+        <div className="qt-table-wrap"><table className="qt-table">
+          <thead><tr><th>Component</th><th>Reported state</th><th>Code</th></tr></thead>
+          <tbody>{(adminAudit.components||[]).map(c=><tr key={c.component}>
+            <td>{c.component}</td><td>{c.status}</td><td><code>{c.code}</code></td>
+          </tr>)}</tbody>
+        </table></div>
+        <details className="qt-disclosure"><summary>Raw diagnostic JSON</summary>
+          <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',fontSize:12}}>{JSON.stringify(adminAudit,null,2)}</pre>
+        </details>
+        <p className="terminal-footnote">No broker credentials, access tokens, administrator
+          password, session cookie values or private paths are included.</p>
+      </div>}
+    </section>
     <div className="qt-two">
       <section className="terminal-surface">
         <div className="terminal-card-head"><h2>Rust service</h2><Wifi size={17}/></div>
         <p role="status">HTTP: {rust?.http||'unverified'} · WebSocket: {rust?.websocket||'unverified'}</p>
         <p className="terminal-footnote">This view cannot start or stop a service. Protected controls are in Operations.</p>
-        <button type="button" className="terminal-action terminal-secondary-action" onClick={()=>void sampleDemo()}>Test read-only demo stream</button>
-        {sample&&<p role="status" className="terminal-footnote">{sample.message}</p>}
+        <details className="qt-disclosure"><summary>Developer stream test</summary>
+          <button type="button" className="terminal-action terminal-secondary-action" onClick={()=>void sampleDemo()}>Test read-only demo stream</button>
+          {sample&&<p role="status" className="terminal-footnote">{sample.message}</p>}
+        </details>
       </section>
       <section className="terminal-surface">
         <div className="terminal-card-head"><h2>India market coverage</h2><ShieldCheck size={17}/></div>
@@ -510,72 +512,29 @@ function NativeUpstoxPanel({refreshTick=0}){
       Orders remain disabled.</p>
   </div>;
 }
-const SETUP_STEPS=Object.freeze([
-  {label:'Providers',detail:'Market source overview'},
-  {label:'Upstox Token',detail:'Read-only personal market data'},
-]);
 export function BrokersWorkspace({openView}){
   const [nativeRefreshTick,setNativeRefreshTick]=useState(0);
   const [step,setStep]=useState(0);
-  const descriptions=[
-    'Check which exchanges respond and choose a private data source.',
-    'Store or verify your one-year read-only Upstox Analytics Token.',
-  ];
   return <div className="terminal-page qt-unified qt-connections-page">
-    <PanelTitle eyebrow="MARKET DATA · CONNECTION CENTER"
-      title="Data providers & connections"
-      description="One guided setup for public exchanges and authenticated private index data."/>
-    <div className="qt-setup-progress" aria-label="Connection setup steps">
-      {SETUP_STEPS.map((entry,i)=><button type="button" key={entry.label}
-        className={'qt-setup-step'+(step===i?' selected':'')+(step>i?' complete':'')}
-        aria-current={step===i?'step':undefined} onClick={()=>setStep(i)}>
-        <span className="qt-setup-number">{step>i?'✓':i+1}</span>
-        <span><strong>{entry.label}</strong><small>{entry.detail}</small></span>
-      </button>)}
+    <PanelTitle eyebrow="MARKET DATA" title="Data providers & connections"
+      description="Manage private Upstox credentials and inspect public exchange health."/>
+    <div className="qt-section-tabs" role="group" aria-label="Data provider sections">
+      {['Providers','Upstox Token'].map((label,i)=><button type="button" key={label}
+        aria-pressed={step===i} onClick={()=>setStep(i)}>{label}</button>)}
     </div>
-    <div className="qt-setup-layout">
-      <div className="qt-setup-main terminal-surface">
-        <div className="qt-setup-heading"><p className="terminal-eyebrow">STEP {step+1} OF {SETUP_STEPS.length}</p>
-          <h2>{SETUP_STEPS[step].label}</h2>
-          <p>{descriptions[step]}</p></div>
-        {step===0&&<>
-          <ProviderStatusPanel/>
-          <div className="qt-setup-inline"><ShieldCheck size={18}/>
-            <span>Public crypto health checks do not require a broker token.
-              Indian indices require an independent private feed approval.</span></div>
-        </>}
-        {step===1&&<>
-          <IndexHistoryProofPanel/>
-          <div className="qt-actions"><button type="button"
-            className="terminal-action terminal-secondary-action"
-            onClick={()=>setNativeRefreshTick(t=>t+1)}>
-            <RefreshCw size={16}/> Refresh Upstox status</button></div>
-          <NativeUpstoxPanel refreshTick={nativeRefreshTick}/>
-        </>}
-        <div className="qt-setup-navigation">
+    {step===0?<section className="terminal-surface qt-provider-content">
+      <ProviderStatusPanel/>
+      <p className="terminal-footnote">Public crypto does not require a broker token. Indian index access remains private.</p>
+    </section>:<div className="qt-provider-content">
+      <section className="terminal-surface">
+        <div className="terminal-card-head"><h2>Upstox account</h2>
           <button type="button" className="terminal-action terminal-secondary-action"
-            onClick={()=>setStep(s=>Math.max(0,s-1))} disabled={step===0}>Previous</button>
-          <button type="button" className="terminal-action"
-            onClick={()=>setStep(s=>Math.min(SETUP_STEPS.length-1,s+1))}
-            disabled={step===SETUP_STEPS.length-1}>Next step →</button>
+            onClick={()=>setNativeRefreshTick(t=>t+1)}><RefreshCw size={16}/> Refresh Upstox status</button>
         </div>
-      </div>
-      <aside className="qt-setup-aside terminal-surface" aria-label="Connection help">
-        <div className="qt-setup-art" aria-hidden="true"><ShieldCheck size={42}/></div>
-        <p className="terminal-eyebrow">SECURE BY DESIGN</p>
-        <h2>One token. Your personal charts.</h2>
-        <p>Store your Upstox Analytics Token once. QSYN can request private historical
-          candles and current-session ticks through its Rust integration.
-          Verify the actual provider response in Markets.</p>
-        <div className="qt-setup-assurances">
-          <div><ShieldCheck size={16}/><span>Single read-only Analytics Token · one-year validity</span></div>
-          <div><LockKeyhole size={16}/><span>Private token storage and administrator session</span></div>
-          <div><Activity size={16}/><span>Real Upstox OHLC timestamps, never synthetic candles</span></div>
-        </div>
-        <p className="terminal-footnote">Personal chart only. No public price
-          redistribution or order execution.</p>
-      </aside>
-    </div>
+        <NativeUpstoxPanel refreshTick={nativeRefreshTick}/>
+      </section>
+      <section className="terminal-surface"><IndexHistoryProofPanel/></section>
+    </div>}
   </div>;
 }
 export function OperationsWorkspace(){
@@ -612,7 +571,7 @@ export function OperationsWorkspace(){
   const ready=Boolean(csrf&&state?.manager?.available);
   return <div className="terminal-page qt-unified">
     <PanelTitle eyebrow="RESTRICTED OPERATIONS" title="Service administration"
-      description="Existing QSYN admin session, CSRF, origin checks and restricted service manager remain enforced by PHP."/>
+      description="Restricted service controls. Broker execution is disabled."/>
     <section className="terminal-surface">
       <div className="terminal-card-head"><h2>Rust process · 127.0.0.1:10251</h2>
         <Result ok={ready}>{state?.authenticated?'Administrator authenticated':'Restricted'}</Result></div>
@@ -681,20 +640,18 @@ export function OperationsWorkspace(){
             })}
           </div>
         </div>
-        <div className="qt-actions"><span>Demo WebSocket mode: {demo?.enabled===true?'Enabled':demo?.enabled===false?'Disabled':'Unverified'}</span>
+        <details className="qt-disclosure"><summary>Developer-only demo stream</summary><div className="qt-actions"><span>Demo WebSocket mode: {demo?.enabled===true?'Enabled':demo?.enabled===false?'Disabled':'Unverified'}</span>
           {['Enable','Disable'].map((name,i)=><button key={name} className="terminal-action terminal-secondary-action"
             disabled={busy||!demo?.supported||!demo?.writable||!demo?.engine_online||
               demo?.enabled===!i}
             onClick={()=>void execute(async()=>{
               await adminPost('demo',{enabled:i===0},csrf);setMessage('Demo-only stream updated.');
-            })}>{name} demo</button>)}</div>
+            })}>{name} demo</button>)}</div></details>
       </>}
       {!state?.configured&&!state?.setup?.available&&<p className="terminal-footnote">Admin setup unavailable; check private Cloudways runtime permissions. No access is granted by this screen.</p>}
       <div className="qt-actions"><button className="terminal-action terminal-secondary-action" onClick={()=>void refresh()} disabled={busy}>
         <RefreshCw size={16}/> Refresh status</button></div>
     </section>
-    <section className="terminal-surface"><h2>Security boundaries</h2>
-      <p>Admin controls remain protected by the existing PHP API. This React view cannot bypass server authorization, activate broker orders, view private OAuth tokens or execute arbitrary shell commands.</p>
-    </section>
+    <p className="terminal-footnote">All controls remain subject to server authorization and CSRF checks. No broker orders or arbitrary commands.</p>
   </div>;
 }

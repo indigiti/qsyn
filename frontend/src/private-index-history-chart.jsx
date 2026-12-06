@@ -8,7 +8,7 @@ import {PrivateIndexHistoryFeed,todayIst} from './personal-index-feed.js';
  * Same existing 1-year Analytics Token, never exposed to the browser.
  * No OAuth, approval plan, REST poll, synthetic provider or new Rust ELF.
  */
-export function PrivateIndexHistoryChart({symbol}){
+export function PrivateIndexHistoryChart({symbol,theme='light'}){
   const chartRef=useRef(null);
   const [auth,setAuth]=useState(null);
   const [date,setDate]=useState('');
@@ -54,7 +54,7 @@ export function PrivateIndexHistoryChart({symbol}){
     try{
       widget=createWidget(chartRef.current,{
         feed,exchange:'UPSTOX_PERSONAL',symbol,interval:'1m',intervals:['1s','1m'],
-        theme:'light',persist:false,panels:true,toolbar:true,branding:false,
+        theme,persist:false,panels:true,toolbar:true,branding:false,
         navigation:{defaultVisibleBars:120,mousePan:'horizontal'},
       });
       widget.ready.catch(()=>setStatus('Private chart widget failed to initialize.'));
@@ -63,7 +63,7 @@ export function PrivateIndexHistoryChart({symbol}){
       feed.destroy();
       try{widget?.destroy();}catch{}
     };
-  },[opened,auth,date,symbol]);
+  },[opened,auth,date,symbol,theme]);
   function changeDate(next){setDate(next);setOpened(false);}
   return <section className="terminal-surface qt-private-history-chart">
     <div className="terminal-card-head">
@@ -88,10 +88,7 @@ export function PrivateIndexHistoryChart({symbol}){
       Volume: N/A for cash indices. A zero in the chart's internal OHLCV
       format is a compatibility placeholder, not actual traded volume.
     </p>
-    <p className="terminal-footnote">One private Analytics Token · Rust Upstox V3
-      tick-by-tick WebSocket · Rust historical 1-minute candles. No OAuth,
-      operator plan, PHP quote polling or separate Rust executable.
-      Market-closed periods are not labeled as live; trading stays disabled.</p>
+    <p className="terminal-footnote">Upstox V3 · Real 1m history and current-session ticks only. Trading disabled.</p>
   </section>;
 }
 

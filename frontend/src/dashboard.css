@@ -1,80 +1,41 @@
-/* QSYN operational dashboard: compact, responsive, and evidence-based. */
-.terminal-shell .qd-dashboard{width:100%;max-width:1500px}
-.terminal-shell .qd-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:20px}
-.terminal-shell .qd-heading h1{font-size:28px;line-height:1.25;letter-spacing:-.035em;margin:3px 0 6px}
+/* Compact chart-first dashboard; no synthetic quote cards. */
+.terminal-shell .qd-dashboard{width:100%;min-width:0;max-width:1320px}
+.terminal-shell .qd-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.terminal-shell .qd-heading h1{font-size:28px;line-height:1.2;letter-spacing:-.035em;margin:4px 0}
 .terminal-shell .qd-heading>div>p:last-child{font-size:13px;color:var(--q-muted);margin:0}
 .terminal-shell .qd-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
-.terminal-shell .qd-safety{display:flex;align-items:center;gap:7px;color:var(--q-muted);font-size:10px;font-weight:750;white-space:nowrap}
-.terminal-shell .qd-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;
- padding:8px 12px;min-height:35px;background:var(--q-card);border:1px solid var(--q-line);
- border-radius:8px;color:var(--q-fg);font-size:12px;font-weight:650;cursor:pointer}
-.terminal-shell .qd-refresh:hover{border-color:var(--q-accent)}
+.terminal-shell .qd-safety{display:flex;align-items:center;gap:6px;color:var(--q-muted);font-size:10px;font-weight:700;white-space:nowrap}
+.terminal-shell .qd-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;min-height:38px;background:var(--q-card);border:1px solid var(--q-line);border-radius:7px;color:var(--q-fg);font-size:12px;font-weight:650;cursor:pointer}
 .terminal-shell .qd-refresh:disabled{opacity:.65;cursor:progress}
-.terminal-shell .qd-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:12px}
-.terminal-shell .qd-panel{min-width:0;background:var(--q-card);border:1px solid var(--q-line);border-radius:11px;padding:18px}
-.terminal-shell .qd-metric{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:177px}
-.terminal-shell .qd-metric h2{display:flex;align-items:center;gap:8px;color:var(--q-muted);font-size:12px;font-weight:750;line-height:1.4;margin:0}
-.terminal-shell .qd-feed h2 svg{color:var(--q-accent)}
-.terminal-shell .qd-feed .qsyn-feed-control{max-width:100%;margin:0}
-.terminal-shell .qd-feed .qsyn-feed-control-copy small{max-width:190px}
-.terminal-shell .qd-value{font-size:21px;letter-spacing:-.025em;line-height:1.3;overflow-wrap:anywhere;color:var(--q-fg)}
-.terminal-shell .qd-value-ready{color:var(--q-fg)}
-.terminal-shell .qd-description{color:var(--q-muted);font-size:11px;line-height:1.55;margin:0;overflow-wrap:anywhere}
-.terminal-shell .qd-inline-action{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:auto;
- padding:5px 0;background:transparent;color:var(--q-accent);border:0;font-size:11px;font-weight:750;cursor:pointer}
-.terminal-shell .qd-inline-action:hover{text-decoration:underline}
-.terminal-shell .qd-navigation{margin-top:22px}
-.terminal-shell .qd-section-heading{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
-.terminal-shell .qd-section-heading h2{font-size:16px;letter-spacing:-.01em;margin:0}
+.terminal-shell .qd-launch{display:flex;align-items:center;gap:16px;border:1px solid var(--q-line);border-radius:12px;background:var(--q-card);padding:22px;margin-bottom:26px}
+.terminal-shell .qd-launch-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--q-hover);color:var(--q-accent)}
+.terminal-shell .qd-launch>div:nth-child(2){flex:1;min-width:0}
+.terminal-shell .qd-launch h2{font-size:19px;letter-spacing:-.02em;margin:0 0 4px}
+.terminal-shell .qd-launch p{margin:0;color:var(--q-muted);font-size:12px}
+.terminal-shell .qd-launch .terminal-action{white-space:nowrap;flex:none}
+.terminal-shell .qd-section-heading{display:flex;align-items:baseline;gap:12px;margin:0 0 11px}
+.terminal-shell .qd-section-heading h2{font-size:15px;margin:0}
 .terminal-shell .qd-section-heading p{margin:0;color:var(--q-muted);font-size:11px}
-.terminal-shell .qd-destinations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.terminal-shell .qd-destination{display:flex;align-items:center;gap:12px;width:100%;min-height:82px;min-width:0;
- text-align:left;background:var(--q-card);border:1px solid var(--q-line);border-radius:10px;
- padding:14px 16px;color:var(--q-fg);cursor:pointer}
-.terminal-shell .qd-destination:hover,.terminal-shell .qd-destination:focus-visible{border-color:var(--q-accent);background:var(--q-hover)}
-.terminal-shell .qd-destination>svg:first-child{flex:none;color:var(--q-accent)}
-.terminal-shell .qd-destination>svg:last-child{flex:none;margin-left:auto;color:var(--q-muted)}
-.terminal-shell .qd-destination span{display:flex;flex-direction:column;gap:3px;min-width:0}
-.terminal-shell .qd-destination strong{font-size:13px}
-.terminal-shell .qd-destination small{font-size:11px;line-height:1.5;color:var(--q-muted)}
-.terminal-shell .qd-secondary{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:12px;
- border-top:1px solid var(--q-line);font-size:11px;color:var(--q-muted)}
-.terminal-shell .qd-secondary button{border:0;background:transparent;color:var(--q-accent);font-weight:650;cursor:pointer;padding:5px 8px}
-.terminal-shell .qd-secondary button:hover{text-decoration:underline}
-/* The terminal's fixed sidebar consumes ~228px: four equal cards become
-   unreadable long before the browser itself reaches tablet width. */
-@media(max-width:1550px){.terminal-shell .qd-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.terminal-shell .qd-destinations{grid-template-columns:1fr}}
-@media(max-width:650px){
- .terminal-shell .qd-heading{align-items:flex-start;flex-direction:column;gap:12px}
+.terminal-shell .qd-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.terminal-shell .qd-panel{min-width:0;background:var(--q-card);border:1px solid var(--q-line);border-radius:10px;padding:16px}
+.terminal-shell .qd-metric{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-height:148px}
+.terminal-shell .qd-metric h2{display:flex;align-items:center;gap:7px;color:var(--q-muted);font-size:12px;font-weight:650;margin:0}
+.terminal-shell .qd-value{font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
+.terminal-shell .qd-description{color:var(--q-muted);font-size:12px;line-height:1.55;margin:0;overflow-wrap:anywhere}
+.terminal-shell .qd-inline-action{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding:5px 0;background:none;color:var(--q-accent);border:0;font-size:12px;font-weight:650;cursor:pointer}
+.terminal-shell .qd-inline-action:hover{text-decoration:underline}
+.terminal-shell .qd-feed .qsyn-feed-control{margin:0;max-width:100%;gap:8px;flex-wrap:wrap}
+.terminal-shell .qd-feed .qsyn-feed-control-copy{min-width:0;flex:1 1 110px}
+.terminal-shell .qd-feed .qsyn-feed-control-copy small{max-width:none}
+.terminal-shell .qd-secondary{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--q-line);font-size:12px;color:var(--q-muted)}
+.terminal-shell .qd-secondary button{border:0;background:none;color:var(--q-accent);font-weight:650;cursor:pointer;padding:6px}
+@media(max-width:1450px){.terminal-shell .qd-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .terminal-shell .qd-heading{align-items:flex-start;flex-direction:column;gap:10px}
  .terminal-shell .qd-heading-actions{justify-content:space-between;width:100%}
+ .terminal-shell .qd-launch{flex-wrap:wrap;padding:16px;gap:12px;margin-bottom:20px}
+ .terminal-shell .qd-launch .terminal-action{width:100%;justify-content:center}
  .terminal-shell .qd-overview{grid-template-columns:1fr}
- .terminal-shell .qd-panel{padding:15px}
  .terminal-shell .qd-metric{min-height:0}
  .terminal-shell .qd-section-heading{align-items:flex-start;flex-direction:column;gap:3px}
- .terminal-shell .qd-safety{white-space:normal}
-}
-
-/* Readable operational cards without horizontal overflow or empty vertical
-   filler. Keep the homepage's full-screen chart completely untouched. */
-.terminal-shell .qd-dashboard{min-width:0}
-.terminal-shell .qd-overview>.qd-panel{min-width:0}
-.terminal-shell .qd-metric{min-height:164px;gap:10px}
-.terminal-shell .qd-metric .qd-value{font-variant-numeric:tabular-nums}
-.terminal-shell .qd-metric .qd-description{font-size:12px;line-height:1.55}
-.terminal-shell .qd-feed .qsyn-feed-control{gap:10px;flex-wrap:wrap}
-.terminal-shell .qd-feed .qsyn-feed-control-copy{min-width:0;flex:1 1 120px}
-.terminal-shell .qd-feed .qsyn-feed-control-copy small{max-width:none}
-.terminal-shell .qd-dashboard :is(.qd-destination,.qd-refresh,.qd-inline-action):focus-visible{
-  outline:2px solid var(--q-accent);outline-offset:3px
-}
-@media(max-width:900px){
-  .terminal-shell .qd-overview{grid-template-columns:1fr}
-  .terminal-shell .qd-heading{align-items:flex-start;flex-wrap:wrap}
-}
-@media(max-width:650px){
-  .terminal-shell .qd-dashboard{max-width:100%}
-  .terminal-shell .qd-heading-actions{align-items:flex-start}
-  .terminal-shell .qd-metric{min-height:0}
-  .terminal-shell .qd-destinations{grid-template-columns:1fr}
 }

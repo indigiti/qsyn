@@ -301,6 +301,9 @@ try {
     throw new Error('Saved workspaces must remain available');
   if(await page.locator('.qd-overview .qd-metric').count()!==4)
     throw Error('Dashboard must show four compact operational status cards');
+  if(await page.locator('.qd-launch').getByRole('button',{name:'Open Markets'}).count()!==1 ||
+     await page.locator('.qd-destinations').count())
+    throw Error('Chart-first dashboard retained redundant destination cards');
   // End-to-end proof: token is stored and a master is imported, while market
   // connectivity remains unverified. A green toggle must not change that.
   await page.route('**/qsyn/api/v1/admin/upstox/analytics/status',route=>
@@ -499,6 +502,10 @@ try {
   });
   await page.getByRole('button',{name:'Data Providers & Connections',exact:true}).first().click();
   await page.getByRole('heading',{name:'Data providers & connections'}).waitFor();
+  if(await page.locator('.qt-setup-progress,.qt-setup-aside,.qt-setup-navigation').count())
+    throw Error('Provider page retained the redundant setup wizard');
+  if(await page.locator('.qt-section-tabs button').count()!==2)
+    throw Error('Direct provider navigation missing');
   // Core exposes Diagnostics next to Markets and provider setup.
   const primary=page.locator('nav[aria-label="Terminal"]');
   await primary.getByRole('button',{name:'Diagnostics & feed health'}).waitFor();

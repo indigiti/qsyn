@@ -45,6 +45,7 @@ import {
   storeBrowserWorkspace, saveNamedLayout, normalizeWorkspace,
 } from './terminal-workspace.js';
 import './terminal.css';
+import './terminal-redesign.css';
 import { DashboardCockpit } from './dashboard.jsx';
 import {LiveFeedSwitch,useLiveFeedPreference} from './live-feed-switch.jsx';
 import {DiagnosticsWorkspace,BrokersWorkspace,OperationsWorkspace} from './terminal-unified.jsx';
@@ -871,8 +872,8 @@ function App() {
     <aside className={'terminal-sidebar' + (sidebar ? ' show' : '')}>
       <div className="terminal-sidebar-inner">
         <Navigation/>
-        <div className="terminal-sidebar-footer"><BookOpen size={15}/><a target="_blank" rel="noopener noreferrer"
-          href="https://github.com/marketcalls/openalgo">OpenAlgo upstream</a><small>AGPL-3.0 attribution</small></div>
+        <details className="terminal-sidebar-footer terminal-about"><summary>About QSYN</summary><div><BookOpen size={15}/><a target="_blank" rel="noopener noreferrer"
+          href="https://github.com/marketcalls/openalgo">OpenAlgo upstream</a><small>AGPL-3.0 attribution</small></div></details>
       </div>
     </aside>
     {sidebar && <button type="button" className="terminal-overlay" aria-label="Close navigation"
@@ -891,8 +892,8 @@ function App() {
       {view === 'strategy' && <StrategyWorkspace theme={theme}/>}
       {view === 'workspaces' && <div className="terminal-page"><header className="terminal-title">
         <div><p className="terminal-eyebrow">SAVED LAYOUTS</p><h1>Chart workspaces</h1>
-        <p>Browser-local simulated research layouts and optional separately authorized private files.</p></div></header>
-        <ChartWorkspace theme={theme}/><TickPipeReplay/></div>}
+        <p>Simulated chart layouts, saved watchlists and offline replay.</p></div></header>
+        <ChartWorkspace theme={theme}/><details className="terminal-surface qt-disclosure qsyn-replay-tools"><summary>Offline TickPipe replay</summary><TickPipeReplay/></details></div>}
       {view === 'brokers' && <BrokersWorkspace openView={openView}/>}
       {view === 'diagnostics' && <DiagnosticsWorkspace/>}
       {view === 'operations' && <OperationsWorkspace/>}
