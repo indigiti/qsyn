@@ -6,6 +6,7 @@ import {createServer} from 'node:net';
 import {resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
+import {stageChartChunks,removeChartChunks} from './stage-chart-chunks.mjs';
 
 const root=resolve(import.meta.dirname,'../..');
 const assets=resolve(root,'apps/web-php/public/assets');
@@ -16,6 +17,7 @@ async function port(){
 }
 try{
   await mkdir(assets,{recursive:true});
+  await stageChartChunks(root);
   for(const ext of ['js','css'])
     await copyFile(resolve(root,'frontend/dist/terminal.'+ext),resolve(assets,'terminal.'+ext));
   const p=await port(),origin='http://127.0.0.1:'+p;
@@ -231,4 +233,5 @@ try{
   await browser?.close();
   server?.kill('SIGTERM');
   for(const ext of ['js','css'])await rm(resolve(assets,'terminal.'+ext),{force:true});
+  await removeChartChunks(root);
 }

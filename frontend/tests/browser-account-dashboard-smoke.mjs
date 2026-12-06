@@ -7,6 +7,7 @@ import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
+import {stageChartChunks,removeChartChunks} from './stage-chart-chunks.mjs';
 
 const project = resolve(import.meta.dirname, '../..');
 const accountBundle = resolve(project, 'frontend/dist/account-chart.js');
@@ -113,6 +114,7 @@ try {
   await mkdir(privateDir, { mode: 0o700 });
   await mkdir(sessions, { mode: 0o700 });
   await mkdir(images, { recursive: true });
+  await stageChartChunks(project);
   await copyFile(accountBundle, asset);
   const env = {
     ...process.env,
@@ -304,5 +306,6 @@ try {
   await browser?.close();
   server?.kill('SIGTERM');
   await unlink(asset).catch(() => {});
+  await removeChartChunks(project);
   if (scratch) await rm(scratch, { recursive: true, force: true });
 }

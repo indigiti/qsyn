@@ -184,6 +184,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+          node tests/shared-chart-build.test.mjs
           node tests/india-index-contract.mjs
           node --test tests/personal-index-viewer-ticket.test.mjs
           node tests/chart-cancellation-contract.mjs
@@ -211,6 +212,8 @@ jobs:
           cp apps/web-php/public/.htaccess staging/public/.htaccess
           cp frontend/dist/terminal.js staging/public/assets/terminal.js
           cp frontend/dist/terminal.css staging/public/assets/terminal.css
+          mkdir -p staging/public/assets/chart-chunks
+          cp frontend/dist/chart-chunks/chunk-*.js staging/public/assets/chart-chunks/
           cp apps/web-php/public/terminal.php staging/public/terminal.php
           cp apps/web-php/public/terminal-login.php staging/public/terminal-login.php
           cp apps/web-php/public/assets/terminal-gate.css staging/public/assets/terminal-gate.css
@@ -313,6 +316,9 @@ jobs:
           test ! -e staging/public/assets/chart.js
           test -s staging/public/assets/terminal.js
           test -s staging/public/assets/terminal.css
+          test -d staging/public/assets/chart-chunks
+          compgen -G 'staging/public/assets/chart-chunks/chunk-*.js' >/dev/null
+          test ! -e staging/public/assets/build-meta.json
           test -s staging/public/terminal.php
           test -s staging/public/terminal-login.php
           php -l staging/public/terminal-login.php
@@ -513,6 +519,9 @@ jobs:
           test ! -e verified-release/public/assets/chart.js
           test -s verified-release/public/assets/terminal.js
           test -s verified-release/public/assets/terminal.css
+          test -d verified-release/public/assets/chart-chunks
+          compgen -G 'verified-release/public/assets/chart-chunks/chunk-*.js' >/dev/null
+          test ! -e verified-release/public/assets/build-meta.json
           test -s verified-release/public/terminal.php
           test -s verified-release/public/terminal-login.php
           php -l verified-release/public/terminal-login.php

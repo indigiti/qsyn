@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/account-chart.js --bundle --format=iife --minify --outfile=dist/account-chart.js && esbuild src/terminal.jsx --bundle --format=iife --minify --outfile=dist/terminal.js"
+    "build": "node -e \"require('node:fs').rmSync('dist/chart-chunks',{recursive:true,force:true})\" && esbuild src/account-chart.js src/terminal.jsx --bundle --format=esm --splitting --minify --outdir=dist --chunk-names=chart-chunks/chunk-[hash] --metafile=dist/build-meta.json"
   },
   "dependencies": {
     "openalgo-charts": "2.7.3",

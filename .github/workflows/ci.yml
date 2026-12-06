@@ -262,6 +262,9 @@ jobs:
         run: python3 -m unittest discover -s ops/tickpipe -v
       - run: npm run build
         working-directory: frontend
+      - name: Verify shared chart module graph and size
+        run: node tests/shared-chart-build.test.mjs
+        working-directory: frontend
       - name: Verify shared pretty URL registry
         run: node tests/terminal-routes-contract.mjs
         working-directory: frontend
