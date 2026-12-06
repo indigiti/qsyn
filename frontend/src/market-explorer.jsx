@@ -141,8 +141,7 @@ export function MarketExplorer({theme,openView,CryptoChart,PrivateCharts}){
     {market!=='crypto'&&<UpstoxInstrumentSearch/>}
     {market==='stocks'&&<section className="terminal-surface">
       <div className="terminal-card-head"><h2>NSE / BSE equities</h2><LockKeyhole size={16}/></div>
-      <p>A general cash-equity data provider has not been verified end to end.
-        No stock charts or prices are substituted from another market.</p>
+      <p role="status">Stock market adapter not operationally verified. No stock charts or prices are substituted from another market.</p>
       <button className="terminal-action terminal-secondary-action" onClick={()=>openView('brokers')}>
         Check approved providers <ArrowRight size={16}/></button>
     </section>}
@@ -185,7 +184,7 @@ export function MarketExplorer({theme,openView,CryptoChart,PrivateCharts}){
           ? (evidence.authenticated==='stored_unverified'
             ? 'Personal read-only Upstox token stored. Chart history and Rust streaming are checked separately when the chart opens.'
             : 'Store your Upstox Analytics Token under Data Providers & Connections to view personal index data.')
-          : market==='stocks'?'Stock market adapter not operationally verified; no invented NSE/BSE candles.'
+          : market==='stocks'?'Instrument discovery alone does not establish historical or live data access.'
           : 'Option research uses simulation. Live CE/PE requires a separately authorized broker subscription.'}
       </p>
       <div className="qt-actions">
